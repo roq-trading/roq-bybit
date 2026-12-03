@@ -357,15 +357,15 @@ void OrderEntryWS::operator()(Trace<protocol::json::Error> const &event) {
 
 void OrderEntryWS::operator()(Trace<protocol::json::PlaceOrder2> const &event) {
   auto &[trace_info, place_order] = event;
+  log::warn("DEBUG place_order={}"sv, place_order);
   if (place_order.req_id.starts_with(TEST_REQUEST_ID)) [[unlikely]] {
-    log::warn("DEBUG place_order={}"sv, place_order);
     download_.check_relaxed(trace_info, State::TEST_ORDER);
   } else {
-    if (place_order.ret_code != 0) {
+    auto helper = [&](auto request_status) {
       auto response = server::oms::Response{
           .request_type = RequestType::CREATE_ORDER,
           .origin = Origin::EXCHANGE,
-          .request_status = RequestStatus::REJECTED,
+          .request_status = request_status,
           .error = map(place_order.ret_code),
           .text = place_order.ret_msg,
           .version = {},
@@ -377,6 +377,11 @@ void OrderEntryWS::operator()(Trace<protocol::json::PlaceOrder2> const &event) {
           .price = NaN,
       };
       create_trace_and_dispatch(shared_.dispatcher, trace_info, response, stream_id);
+    };
+    if (place_order.ret_code != 0) {
+      helper(RequestStatus::REJECTED);
+    } else if (shared_.settings.oms.allow_unsafe_order_ack) {
+      helper(RequestStatus::ACCEPTED);  // XXX FIXME TODO this can only be used to debug latency issues
     }
   }
 }
