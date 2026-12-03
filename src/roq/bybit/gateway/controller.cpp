@@ -194,16 +194,8 @@ void Controller::operator()(Trace<Control> const &event) {
   }
 }
 
-void Controller::operator()(Trace<server::oms::OrderActionBatchBegin> const &event) {
-  dispatch_order_action(event);
-}
-
-void Controller::operator()(Trace<server::oms::OrderActionBatchCommit> const &event) {
-  dispatch_order_action(event);
-}
-
-void Controller::operator()(Trace<server::oms::OrderActionBatchRollback> const &event) {
-  dispatch_order_action(event);
+uint16_t Controller::operator()(Trace<server::oms::Batch> const &event) {
+  return dispatch_order_action(event);
 }
 
 uint16_t Controller::operator()(

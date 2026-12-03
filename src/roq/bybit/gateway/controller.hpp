@@ -60,17 +60,17 @@ struct Controller final : public Base<Controller>,
   void operator()(Trace<Subscribe> const &) override;
   void operator()(Trace<Control> const &) override;
 
-  void operator()(Trace<server::oms::OrderActionBatchBegin> const &) override;
-  void operator()(Trace<server::oms::OrderActionBatchCommit> const &) override;
-  void operator()(Trace<server::oms::OrderActionBatchRollback> const &) override;
+  uint16_t operator()(Trace<server::oms::Batch> const &) override;
 
   uint16_t operator()(Trace<CreateOrder> const &, server::oms::Order const &, server::oms::RefData const &, std::string_view const &request_id) override;
+
   uint16_t operator()(
       Trace<ModifyOrder> const &,
       server::oms::Order const &,
       server::oms::RefData const &,
       std::string_view const &request_id,
       std::string_view const &previous_request_id) override;
+
   uint16_t operator()(
       Trace<CancelOrder> const &,
       server::oms::Order const &,

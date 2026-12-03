@@ -108,6 +108,11 @@ struct Encoder final {
       Category,
       std::chrono::milliseconds now_utc,
       std::chrono::milliseconds recv_window);
+
+  static void batch_place_order_begin_ws(
+      std::string &buffer, std::string_view const &request_id, std::chrono::milliseconds now_utc, std::chrono::milliseconds recv_window);
+  static void batch_place_order_append_ws(std::string &buffer, roq::CreateOrder const &, server::oms::Order const &, server::oms::RefData const &, Category);
+  static std::string_view batch_place_order_end_ws(std::string &buffer);
 };
 
 }  // namespace json

@@ -412,6 +412,68 @@ std::string_view Encoder::cancel_order_ws(
   return buffer;
 }
 
+void Encoder::batch_place_order_begin_ws(
+    std::string &buffer, std::string_view const &request_id, std::chrono::milliseconds now_utc, std::chrono::milliseconds recv_window) {
+  buffer.clear();
+  fmt::format_to(
+      std::back_inserter(buffer),
+      R"({{)"
+      R"("op":"order.create",)"
+      R"("header":{{)"
+      R"("X-BAPI-TIMESTAMP":"{}",)"
+      R"("X-BAPI-RECV-WINDOW":"{}")"
+      R"(}},)"
+      R"("reqId":"{}",)"
+      R"("args":[)"sv,
+      now_utc.count(),
+      recv_window.count(),
+      request_id);
+}
+
+void Encoder::batch_place_order_append_ws(
+    std::string &buffer, roq::CreateOrder const &create_order, server::oms::Order const &order, server::oms::RefData const &ref_data, Category category) {
+  auto side = map(create_order.side).template get<Side>();
+  auto order_type = map(create_order.order_type).template get<OrderType>();
+  auto time_in_force = map(create_order.time_in_force, create_order.execution_instructions).template get<TimeInForce>();
+  auto reduce_only = create_order.execution_instructions.has(ExecutionInstruction::DO_NOT_INCREASE);
+  if (!std::empty(buffer) && buffer[std::size(buffer) - 1] != '[') {
+    fmt::format_to(std::back_inserter(buffer), ","sv);
+  }
+  fmt::format_to(
+      std::back_inserter(buffer),
+      R"({{)"
+      R"("category":"{}",)"
+      R"("symbol":"{}",)"
+      R"("side":"{}",)"
+      R"("orderType":"{}",)"
+      R"("qty":"{}",)"
+      R"("timeInForce":"{}",)"
+      R"("reduceOnly":{})"sv,
+      category.as_raw_text(),
+      create_order.symbol,
+      side.as_raw_text(),
+      order_type.as_raw_text(),
+      Decimal{create_order.quantity, ref_data.quantity.precision},
+      time_in_force.as_raw_text(),
+      reduce_only);
+  if (!std::isnan(create_order.price)) {
+    fmt::format_to(std::back_inserter(buffer), R"(,"price":"{}")"sv, Decimal{create_order.price, ref_data.price.precision});
+  }
+  fmt::format_to(
+      std::back_inserter(buffer),
+      R"(,"orderLinkId":"{}")"
+      R"(}})"sv,
+      order.client_order_id);
+}
+
+std::string_view Encoder::batch_place_order_end_ws(std::string &buffer) {
+  fmt::format_to(
+      std::back_inserter(buffer),
+      R"(])"
+      R"(}})"sv);
+  return buffer;
+}
+
 }  // namespace json
 }  // namespace protocol
 }  // namespace bybit
