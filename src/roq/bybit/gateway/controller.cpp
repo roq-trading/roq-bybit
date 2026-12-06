@@ -5,6 +5,7 @@
 #include "roq/logging.hpp"
 
 #include "roq/server/oms/exceptions.hpp"
+#include "roq/server/oms/utils.hpp"
 
 #include "roq/bybit/gateway/api.hpp"
 
@@ -198,27 +199,16 @@ uint16_t Controller::operator()(Trace<server::oms::Batch> const &event) {
   return dispatch_order_action(event);
 }
 
-uint16_t Controller::operator()(
-    Trace<CreateOrder> const &event, server::oms::Order const &order, server::oms::RefData const &ref_data, std::string_view const &request_id) {
-  return dispatch_order_action(event, order, ref_data, request_id);
+uint16_t Controller::operator()(Trace<server::oms::Create> const &event) {
+  return dispatch_order_action(event);
 }
 
-uint16_t Controller::operator()(
-    Trace<ModifyOrder> const &event,
-    server::oms::Order const &order,
-    server::oms::RefData const &ref_data,
-    std::string_view const &request_id,
-    std::string_view const &previous_request_id) {
-  return dispatch_order_action(event, order, ref_data, request_id, previous_request_id);
+uint16_t Controller::operator()(Trace<server::oms::Modify> const &event) {
+  return dispatch_order_action(event);
 }
 
-uint16_t Controller::operator()(
-    Trace<CancelOrder> const &event,
-    server::oms::Order const &order,
-    server::oms::RefData const &ref_data,
-    std::string_view const &request_id,
-    std::string_view const &previous_request_id) {
-  return dispatch_order_action(event, order, ref_data, request_id, previous_request_id);
+uint16_t Controller::operator()(Trace<server::oms::Cancel> const &event) {
+  return dispatch_order_action(event);
 }
 
 uint16_t Controller::operator()(Trace<CancelAllOrders> const &event, std::string_view const &request_id) {
@@ -317,11 +307,11 @@ Account &Controller::get_account(std::string_view const &account) {
 
 template <typename T, typename... Args>
 uint16_t Controller::dispatch_order_action(Trace<T> const &event, Args &&...args) {
-  auto &[trace_info, value] = event;
+  auto account = server::oms::get_account(event);
   auto helper = [&](auto &container) {
-    auto iter = container.find(value.account);
+    auto iter = container.find(account);
     if (iter == std::end(container)) [[unlikely]] {
-      throw RuntimeError{R"(Unknown account="{}")"sv, value.account};
+      throw RuntimeError{R"(Unknown account="{}")"sv, account};
     }
     auto &stream = *(*iter).second;
     stream(event, args...);

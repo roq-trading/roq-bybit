@@ -222,27 +222,16 @@ void OrderEntryREST::operator()(Trace<server::oms::Batch> const &) {
   throw server::oms::NotSupported{"not supported"sv};
 }
 
-void OrderEntryREST::operator()(
-    Trace<CreateOrder> const &event, server::oms::Order const &order, server::oms::RefData const &ref_data, std::string_view const &request_id) {
-  place_order(event, order, ref_data, request_id);
+void OrderEntryREST::operator()(Trace<server::oms::Create> const &event) {
+  place_order(event);
 }
 
-void OrderEntryREST::operator()(
-    Trace<ModifyOrder> const &event,
-    server::oms::Order const &order,
-    server::oms::RefData const &ref_data,
-    std::string_view const &request_id,
-    std::string_view const &previous_request_id) {
-  amend_order(event, order, ref_data, request_id, previous_request_id);
+void OrderEntryREST::operator()(Trace<server::oms::Modify> const &event) {
+  amend_order(event);
 }
 
-void OrderEntryREST::operator()(
-    Trace<CancelOrder> const &event,
-    server::oms::Order const &order,
-    server::oms::RefData const &ref_data,
-    std::string_view const &request_id,
-    std::string_view const &previous_request_id) {
-  cancel_order(event, order, ref_data, request_id, previous_request_id);
+void OrderEntryREST::operator()(Trace<server::oms::Cancel> const &event) {
+  cancel_order(event);
 }
 
 void OrderEntryREST::operator()(Trace<CancelAllOrders> const &event, std::string_view const &request_id) {
@@ -866,13 +855,13 @@ void OrderEntryREST::operator()(Trace<protocol::json::ExecutionsAck> const &even
 
 // place-order
 
-void OrderEntryREST::place_order(
-    Trace<CreateOrder> const &event, server::oms::Order const &order, server::oms::RefData const &ref_data, std::string_view const &request_id) {
+void OrderEntryREST::place_order(Trace<server::oms::Create> const &event) {
   profile_.place_order([&]() {
     if (!ready()) {
       throw server::oms::NotReady{"not ready"sv};
     }
-    auto &[trace_info, create_order] = event;
+    auto &[trace_info, create] = event;
+    auto &[order, ref_data, create_order, request_id] = create;
     auto path = shared_.api.simple.order_create;
     auto body = protocol::json::Encoder::place_order(encode_buffer_, create_order, order, ref_data, request_id, shared_.api.category);
     auto headers = account_.create_headers(trace_info, path, {}, body);
@@ -992,12 +981,7 @@ void OrderEntryREST::operator()(Trace<protocol::json::PlaceOrderAck> const &even
 
 // amend-order
 
-void OrderEntryREST::amend_order(
-    Trace<ModifyOrder> const &event,
-    server::oms::Order const &order,
-    server::oms::RefData const &ref_data,
-    std::string_view const &request_id,
-    std::string_view const &previous_request_id) {
+void OrderEntryREST::amend_order(Trace<server::oms::Modify> const &event) {
   profile_.amend_order([&]() {
     if (shared_.api.api == tools::API::SPOT) {
       throw server::oms::NotSupported{"amend_order"sv};
@@ -1005,7 +989,8 @@ void OrderEntryREST::amend_order(
     if (!ready()) {
       throw server::oms::NotReady{"not ready"sv};
     }
-    auto &[trace_info, modify_order] = event;
+    auto &[trace_info, modify] = event;
+    auto &[order, ref_data, modify_order, request_id, previous_request_id] = modify;
     auto path = shared_.api.simple.order_amend;
     auto body = protocol::json::Encoder::amend_order(encode_buffer_, modify_order, order, ref_data, request_id, previous_request_id, shared_.api.category);
     auto headers = account_.create_headers(trace_info, path, {}, body);
@@ -1123,17 +1108,13 @@ void OrderEntryREST::operator()(Trace<protocol::json::AmendOrderAck> const &even
 
 // cancel-order
 
-void OrderEntryREST::cancel_order(
-    Trace<CancelOrder> const &event,
-    server::oms::Order const &order,
-    server::oms::RefData const &ref_data,
-    std::string_view const &request_id,
-    std::string_view const &previous_request_id) {
+void OrderEntryREST::cancel_order(Trace<server::oms::Cancel> const &event) {
   profile_.cancel_order([&]() {
     if (!ready()) {
       throw server::oms::NotReady{"not ready"sv};
     }
-    auto &[trace_info, cancel_order] = event;
+    auto &[trace_info, cancel] = event;
+    auto &[order, ref_data, cancel_order, request_id, previous_request_id] = cancel;
     auto path = shared_.api.simple.order_cancel;
     auto body = protocol::json::Encoder::cancel_order(encode_buffer_, cancel_order, order, ref_data, request_id, previous_request_id, shared_.api.category);
     auto headers = account_.create_headers(trace_info, path, {}, body);
