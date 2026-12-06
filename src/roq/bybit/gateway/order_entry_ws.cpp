@@ -380,7 +380,7 @@ void OrderEntryWS::operator()(Trace<protocol::json::PlaceOrder2> const &event) {
     };
     if (place_order.ret_code != 0) {
       helper(RequestStatus::REJECTED);
-    } else if (shared_.settings.oms.allow_unsafe_order_ack) {
+    } else if (shared_.settings.app.disable_strict_order_ack) {
       helper(RequestStatus::ACCEPTED);  // XXX FIXME TODO this can only be used to debug latency issues
     }
   }
