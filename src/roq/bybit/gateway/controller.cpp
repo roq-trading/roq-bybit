@@ -211,8 +211,8 @@ uint16_t Controller::operator()(Trace<server::oms::Cancel> const &event) {
   return dispatch_order_action(event);
 }
 
-uint16_t Controller::operator()(Trace<CancelAllOrders> const &event, std::string_view const &request_id) {
-  return dispatch_order_action(event, request_id);
+uint16_t Controller::operator()(Trace<server::oms::CancelAll> const &event) {
+  return dispatch_order_action(event);
 }
 
 uint16_t Controller::operator()(Trace<MassQuote> const &) {

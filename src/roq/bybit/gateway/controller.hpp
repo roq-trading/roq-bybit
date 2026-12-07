@@ -66,7 +66,7 @@ struct Controller final : public Base<Controller>,
   uint16_t operator()(Trace<server::oms::Modify> const &) override;
   uint16_t operator()(Trace<server::oms::Cancel> const &) override;
 
-  uint16_t operator()(Trace<CancelAllOrders> const &, std::string_view const &request_id) override;
+  uint16_t operator()(Trace<server::oms::CancelAll> const &) override;
 
   uint16_t operator()(Trace<MassQuote> const &) override;
 
