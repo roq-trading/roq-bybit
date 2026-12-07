@@ -4,6 +4,8 @@ All notable changes will be documented in this file.
 
 ## Head
 
+## 1.2.1 &ndash; 2026-12-10
+
 ### Added
 
 * Send test order when execution stream connects (#667)
