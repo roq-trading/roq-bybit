@@ -349,7 +349,6 @@ void OrderEntryWS::operator()(Trace<protocol::json::Error> const &event) {
 
 void OrderEntryWS::operator()(Trace<protocol::json::PlaceOrder2> const &event) {
   auto &[trace_info, place_order] = event;
-  log::warn("DEBUG place_order={}"sv, place_order);
   if (place_order.req_id.starts_with(TEST_REQUEST_ID)) [[unlikely]] {
     download_.check_relaxed(trace_info, State::TEST_ORDER);
   } else {
@@ -464,7 +463,6 @@ void OrderEntryWS::send_test_order(TraceInfo const &trace_info) {
       shared_.api.category,
       utils::safe_cast(trace_info.origin_create_time_utc),
       shared_.settings.rest.recv_window);
-  log::warn("DEBUG {}"sv, message);
   (*connection_).send_text(message);
 }
 

@@ -1355,10 +1355,8 @@ void OrderEntryREST::send_test_order(TraceInfo const &trace_info) {
       .body = body,
       .quality_of_service = {},
   };
-  log::warn("DEBUG request={}"sv, request);
   auto callback = [this](auto &event, [[maybe_unused]] auto &request_id) {
     auto &[trace_info, response] = event;
-    log::warn("DEBUG response={}"sv, response);
     download_.check_relaxed(trace_info, State::TEST_ORDER);
   };
   (*connection_)(request, callback, TEST_REQUEST_ID);
