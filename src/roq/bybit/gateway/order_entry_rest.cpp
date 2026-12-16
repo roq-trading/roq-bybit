@@ -734,7 +734,7 @@ void OrderEntryREST::get_executions(TraceInfo const &trace_info) {
     }();
     auto lookback = get_download_trades_lookback(shared_.settings, download_trades_is_first_);
     log::info<1>("Download trades: lookback={}"sv, lookback);
-    auto end_time = clock::get_realtime() + 1min;  // note! make sure we don't miss anything
+    auto end_time = trace_info.origin_create_time_utc + 1min;  // note! make sure we don't miss anything
     auto start_time = std::chrono::duration_cast<std::chrono::milliseconds>(end_time - lookback);
     auto limit = shared_.settings.download.trades_limit ? shared_.settings.download.trades_limit : DOWNLOAD_TRADES_LIMIT;
     auto query = fmt::format(

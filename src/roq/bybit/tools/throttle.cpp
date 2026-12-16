@@ -82,14 +82,12 @@ void Throttle::operator()(Trace<web::rest::MessageHeader> const &event) {
     if (params_.limit_status > 0 || params_.limit_reset_timestamp == 0) {
       suspend_until_ = {};
     } else {
-      auto now = clock::get_system();
-      auto now_utc = clock::get_realtime();
       auto timestamp = std::chrono::milliseconds{params_.limit_reset_timestamp};
-      if (now_utc < timestamp) {
-        auto period = timestamp - now_utc;
-        suspend_until_ = std::max(suspend_until_, now + period);
+      if (trace_info.origin_create_time_utc < timestamp) {
+        auto period = timestamp - trace_info.origin_create_time_utc;
+        suspend_until_ = std::max(suspend_until_, trace_info.origin_create_time + period);
       } else {
-        suspend_until_ = std::max(suspend_until_, now + DEFAULT_BACKOFF);
+        suspend_until_ = std::max(suspend_until_, trace_info.origin_create_time + DEFAULT_BACKOFF);
       }
     }
   };
@@ -122,14 +120,12 @@ void Throttle::operator()(Trace<web::rest::MessageEnd> const &event) {
   switch (message_end.status) {
     using enum web::http::Status;
     [[unlikely]] case FORBIDDEN: {  // 403
-      auto now = clock::get_system();
-      suspend_until_ = std::max(suspend_until_, now + BLOCKED_BACKOFF);
+      suspend_until_ = std::max(suspend_until_, trace_info.origin_create_time + BLOCKED_BACKOFF);
       break;
     }
     [[unlikely]] case TOO_MANY_REQUESTS: {  // 429
       if (suspend_until_.count() == 0) {
-        auto now = clock::get_system();
-        suspend_until_ = now + DEFAULT_BACKOFF;
+        suspend_until_ = trace_info.origin_create_time + DEFAULT_BACKOFF;
       }
       break;
     }
