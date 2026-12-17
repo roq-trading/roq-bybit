@@ -38,4 +38,5 @@ $PREFIX ./roq-bybit-fix-bridge \
   --client_listen_address "$HOME/run/$NAME.sock" \
   --service_listen_address "$HOME/run/metrics/${NAME}.sock" \
   --api "linear" \
+  --fix_bridge_comp_id "$NAME" \
   $@

@@ -33,17 +33,17 @@ constexpr Helper<int32_t>::operator std::optional<roq::Error>() const {
       break;
     case 7'001:  // Grpc request filed type error
       break;
-    case 10'003:  // Invalid api_key
-      break;
-    case 10'006:  // Too many visits
-      break;
     case 10'001:  // Params error
       return Error::INVALID_REQUEST_ARGS;
     case 10'002:  // Invalid request, please check your timestamp and recv_window param
       break;
+    case 10'003:  // Invalid api_key
+      break;
     case 10'004:  // Error sign
       break;
     case 10'005:  // Permission denied
+      return Error::NOT_AUTHORIZED;
+    case 10'006:  // Too many visits
       break;
     case 12'940:  // Connection reset
       break;
