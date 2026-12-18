@@ -320,7 +320,7 @@ void OrderEntryREST::get_account_info_ack(Trace<web::rest::Response> const &even
       protocol::json::AccountInfoAck account_info_ack{body, decode_buffer_};
       log::info<2>("account_info_ack={}"sv, account_info_ack);
       if (account_info_ack.ret_code != 0) {
-        auto error = map(account_info_ack.ret_code).template get<Error>();
+        auto error = map(account_info_ack.ret_code, account_info_ack.ret_msg).template get<Error>();
         handle_error(Origin::EXCHANGE, RequestStatus::REJECTED, error, account_info_ack.ret_msg);
       } else {
         create_trace_and_dispatch_2(trace_info, account_info_ack);
@@ -371,7 +371,7 @@ void OrderEntryREST::get_wallet_balance_ack(Trace<web::rest::Response> const &ev
       protocol::json::WalletBalanceAck wallet_balance_ack{body, decode_buffer_};
       log::info<2>("wallet_balance_ack={}"sv, wallet_balance_ack);
       if (wallet_balance_ack.ret_code != 0) {
-        auto error = map(wallet_balance_ack.ret_code).template get<Error>();
+        auto error = map(wallet_balance_ack.ret_code, wallet_balance_ack.ret_msg).template get<Error>();
         handle_error(Origin::EXCHANGE, RequestStatus::REJECTED, error, wallet_balance_ack.ret_msg);
       } else {
         create_trace_and_dispatch_2(trace_info, wallet_balance_ack);
@@ -456,7 +456,7 @@ void OrderEntryREST::get_positions_ack(Trace<web::rest::Response> const &event) 
       protocol::json::PositionsAck positions_ack{body, decode_buffer_};
       log::info<2>("positions_ack={}"sv, positions_ack);
       if (positions_ack.ret_code != 0) {
-        auto error = map(positions_ack.ret_code).template get<Error>();
+        auto error = map(positions_ack.ret_code, positions_ack.ret_msg).template get<Error>();
         handle_error(Origin::EXCHANGE, RequestStatus::REJECTED, error, positions_ack.ret_msg);
       } else {
         create_trace_and_dispatch_2(trace_info, positions_ack);
@@ -547,7 +547,7 @@ void OrderEntryREST::get_orders_ack(Trace<web::rest::Response> const &event) {
       protocol::json::OrdersAck orders_ack{body, decode_buffer_};
       log::info<2>("orders_ack={}"sv, orders_ack);
       if (orders_ack.ret_code != 0) {
-        auto error = map(orders_ack.ret_code).template get<Error>();
+        auto error = map(orders_ack.ret_code, orders_ack.ret_msg).template get<Error>();
         handle_error(Origin::EXCHANGE, RequestStatus::REJECTED, error, orders_ack.ret_msg);
       } else {
         create_trace_and_dispatch_2(trace_info, orders_ack);
@@ -693,7 +693,7 @@ void OrderEntryREST::get_order_ack(Trace<web::rest::Response> const &event, std:
           create_trace_and_dispatch_2(trace_info, orders_ack);
         }
       } else {
-        auto error = map(orders_ack.ret_code).template get<Error>();
+        auto error = map(orders_ack.ret_code, orders_ack.ret_msg).template get<Error>();
         handle_error(Origin::EXCHANGE, RequestStatus::REJECTED, error, orders_ack.ret_msg);
       }
     };
@@ -771,7 +771,7 @@ void OrderEntryREST::get_executions_ack(Trace<web::rest::Response> const &event)
       protocol::json::ExecutionsAck executions_ack{body, decode_buffer_};
       log::info<2>("executions_ack={}"sv, executions_ack);
       if (executions_ack.ret_code != 0) {
-        auto error = map(executions_ack.ret_code).template get<Error>();
+        auto error = map(executions_ack.ret_code, executions_ack.ret_msg).template get<Error>();
         handle_error(Origin::EXCHANGE, RequestStatus::REJECTED, error, executions_ack.ret_msg);
       } else {
         create_trace_and_dispatch_2(trace_info, executions_ack);
@@ -908,7 +908,7 @@ void OrderEntryREST::place_order_ack(Trace<web::rest::Response> const &event, ui
       protocol::json::PlaceOrderAck place_order_ack{body, decode_buffer_};
       log::info<2>("place_order_ack={}"sv, place_order_ack);
       if (place_order_ack.ret_code != 0) {
-        auto error = map(place_order_ack.ret_code).template get<Error>();
+        auto error = map(place_order_ack.ret_code, place_order_ack.ret_msg).template get<Error>();
         handle_error(Origin::EXCHANGE, RequestStatus::REJECTED, error, place_order_ack.ret_msg);
       } else if (shared_.settings.app.disable_strict_order_ack) {
         create_trace_and_dispatch_2(trace_info, place_order_ack, user_id, order_id, version);
@@ -925,7 +925,7 @@ void OrderEntryREST::operator()(Trace<protocol::json::PlaceOrderAck> const &even
       .request_type = RequestType::CREATE_ORDER,
       .origin = Origin::EXCHANGE,
       .request_status = RequestStatus::ACCEPTED,
-      .error = map(place_order_ack.ret_code),
+      .error = map(place_order_ack.ret_code, place_order_ack.ret_msg),
       .text = place_order_ack.ret_msg,
       .version = version,
       .request_id = result.order_link_id,
@@ -1036,7 +1036,7 @@ void OrderEntryREST::amend_order_ack(Trace<web::rest::Response> const &event, ui
       protocol::json::AmendOrderAck amend_order_ack{body, decode_buffer_};
       log::info<2>("amend_order_ack={}"sv, amend_order_ack);
       if (amend_order_ack.ret_code != 0) {
-        auto error = map(amend_order_ack.ret_code).template get<Error>();
+        auto error = map(amend_order_ack.ret_code, amend_order_ack.ret_msg).template get<Error>();
         handle_error(Origin::EXCHANGE, RequestStatus::REJECTED, error, amend_order_ack.ret_msg);
       } else if (shared_.settings.app.disable_strict_order_ack) {
         create_trace_and_dispatch_2(trace_info, amend_order_ack, user_id, order_id, version);
@@ -1054,7 +1054,7 @@ void OrderEntryREST::operator()(Trace<protocol::json::AmendOrderAck> const &even
       .request_type = RequestType::MODIFY_ORDER,
       .origin = Origin::EXCHANGE,
       .request_status = RequestStatus::ACCEPTED,
-      .error = map(amend_order_ack.ret_code),
+      .error = map(amend_order_ack.ret_code, amend_order_ack.ret_msg),
       .text = amend_order_ack.ret_msg,
       .version = version,
       .request_id = {},
@@ -1160,7 +1160,7 @@ void OrderEntryREST::cancel_order_ack(Trace<web::rest::Response> const &event, u
       protocol::json::CancelOrderAck cancel_order_ack{body, decode_buffer_};
       log::info<2>("cancel_order_ack={}"sv, cancel_order_ack);
       if (cancel_order_ack.ret_code != 0) {
-        auto error = map(cancel_order_ack.ret_code).template get<Error>();
+        auto error = map(cancel_order_ack.ret_code, cancel_order_ack.ret_msg).template get<Error>();
         handle_error(Origin::EXCHANGE, RequestStatus::REJECTED, error, cancel_order_ack.ret_msg);
       } else if (shared_.settings.app.disable_strict_order_ack) {
         create_trace_and_dispatch_2(trace_info, cancel_order_ack, user_id, order_id, version);
@@ -1178,7 +1178,7 @@ void OrderEntryREST::operator()(Trace<protocol::json::CancelOrderAck> const &eve
       .request_type = RequestType::CANCEL_ORDER,
       .origin = Origin::EXCHANGE,
       .request_status = RequestStatus::REJECTED,
-      .error = map(cancel_order_ack.ret_code),
+      .error = map(cancel_order_ack.ret_code, cancel_order_ack.ret_msg),
       .text = cancel_order_ack.ret_msg,
       .version = version,
       .request_id = {},
